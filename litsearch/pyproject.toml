@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "litsearch-cli"
+version = "0.2.0"
+description = "No-LLM academic literature CLI (OpenAlex, Semantic Scholar, Crossref, Unpaywall)"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.28,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+litsearch = "litsearch.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["litsearch*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
