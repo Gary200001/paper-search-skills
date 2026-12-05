@@ -1,26 +1,35 @@
 ---
 name: gemini-web-research
-description: >-
-  當要用共用電腦瀏覽器裡已登入的網頁版 Gemini（會員額度、不耗 API token）做文獻調查（Deep Research）或精讀、比對多篇論文
-  PDF（Gemini Notebook）時使用。
+description: 使用 Gemini 網頁、已驗證可用的 Gemini CLI 或 Antigravity CLI 精讀學術全文與示意圖、整理來源表格；需要時補充廣泛文獻調查。
 ---
-# 用網頁版 Gemini 做文獻調查與精讀
+# Gemini 文獻精讀與協作
 
-共用電腦（box）的瀏覽器已經用使用者的 Google 帳號登入 gemini.google.com（Plus 會員）。這個方法不消耗 API token，但 Plus 有用量上限：每 5 小時恢復一次，另有每週上限，Deep Research 和長檔案特別吃額度，所以要省著用。
+## 預設協作流程（2026-12-06）
+1. 沿用已確認的主題、年份與數量，不重複詢問。先檢查學校 Ivanti VPN 與一個目標出版社的全文授權；VPN 顯示連線不等於已取得所有出版社授權。
+2. 廣泛檢索：學校授權資料庫搭配 litsearch，不限 OA，不以付費牆排除候選。未連線時仍可搜尋公開 metadata，保留待取得全文清單。
+3. litsearch 負責候選、去重與 DOI 驗證。若執行環境不能直接跑，產生可複製指令讓有工具的助理或使用者執行；只根據回傳 metadata 分析，不虛構文獻。
+4. 以學校授權取得全文與 SI，依 DOI 重用既有 PDF。保持同一瀏覽器設定檔與工作階段，有效時不重複要求登入；失效才交由使用者驗證。不保證一天只驗證一次，不複製 cookie、token 或密碼到 CLI 或公開檔案。
+5. Gemini 精讀已取得的全文與圖片，直接輸出統一表格。Codex 不必例行重做；只有寫論文、實驗規劃或多篇證據比較才加入綜合分析。
+6. 交付欄位：標題、作者、年份、期刊、DOI/出版社連結、相關性、閱讀範圍（metadata/摘要/全文）、全文取得狀態、驗證狀態、來源頁碼/圖號。量測數字須附條件與位置。
+7. 每篇 DOI 執行或提醒執行 `python3 -m litsearch verify <DOI...>`，並比對題名、年份、作者；DOI 存在不代表摘要、結論或圖說正確。未驗證與網路失敗分開標記。
 
-## 什麼時候用哪一個
-- **Deep Research**：摸索一個新題目、需要廣泛的文獻地圖時用，一個題目跑一次就好。
-- **Gemini Notebook（原 NotebookLM，notebooklm.google.com）**：已經有一批論文 PDF，要精讀、比對方法和結果、找出限制時用。回答只根據你放進去的來源，而且會附出處。
-- 一般對話一次只能讀約 12.8 萬 token，很多篇或很長的 PDF 一律放進 Notebook，不要塞進一般對話。
-- 找論文的主力仍是網頁版 ChatGPT（見 chatgpt-web-literature-search），Gemini 是第二意見和精讀工具。
+## 示意圖參考任務
+- 本次範圍為 2021–2026 年倒置 p–i–n 鈣鈦礦元件與界面，SAM、PEDOT:PSS、C60、BCP 相關；這是任務設定，不強制套用到所有文獻搜尋。
+- 優先閱讀 Nature、Science、Nature Energy、Nature Materials、Nature Nanotechnology；再看 Nature Communications、Science Advances、Joule、Energy & Environmental Science；補充 Advanced Materials、Advanced Energy Materials、ACS Energy Letters。
+- 先廣搜再按期刊分層，不把期刊名稱全塞進 AND 查詢；不編造影響因子，以圖的科學正確性與可讀性作最終選擇。
+- 從實際看過的圖選 8–12 篇，記錄 DOI、圖號、視角、層厚比例、材料配色、透明度、材質、光影與界面表達。沒看到圖就寫「未看到圖」，不從摘要推測圖。
+- 色碼僅在實際取樣後填入並標註來源；渲染圖的像素色不直接當作基礎材質色。以 3ds Max 簡潔立體主體搭配向量機制與標示為目標，不直接複製原圖。
 
-## 步驟（由 computerUse 子代理在共用瀏覽器操作）
-1. **Deep Research**：打開 https://gemini.google.com/app，選 Deep Research 工具，輸入一段精簡的研究問題，包含材料或主題、關鍵指標、年份範圍，並要求它附 DOI 或連結。研究計畫出現時按開始，等報告完成，把報告內容和引用清單抄回來。
-2. **核對**：Deep Research 有時會給出不存在或標錯的文獻。每一篇都要用 DOI 或標題在 Google Scholar、出版社頁面確認存在，沒驗證到的要標「未驗證」，不能當真。
-3. **Notebook 精讀**：在 Gemini Notebook 為這個題目開一本筆記本，名字用「主題_日期」。加入來源，可以上傳 PDF、從 Google Drive 匯入，或貼連結，再問具體的問題，例如「比較各篇的鈍化策略、PCE、穩定性測試條件，做成表格並附出處」。
-4. **回報**：給使用者精簡的重點、比較表、已驗證的文獻清單（含連結），同時附上筆記本名稱，方便之後回去追問。
 
-## 注意
-- 不要在 Gemini 裡改帳號設定，也不要升級方案或購買任何東西。
-- 遇到登入失效時停下來，用 `sign-in` skill 處理（把畫面交給使用者登入），不要自己輸入密碼。
-- 用量用完會自動降到較弱的模型，回報時要註明當時是不是在降級狀態。
+## 選擇實際可用的入口
+- 先確認 CLI/網頁的登入、模型、額度與工具能力；不把付費網頁訂閱等同 CLI/API 授權或無限額度。不要硬編碼模型 ID、上下文上限或額度重置時間。
+- 本機可能有 `gemini` 或 Antigravity `agy`；先看 `--help`，再用不讀檔、不使用工具、不改檔的短提示測試。只有成功取得模型回答才算通過。
+- 已觀察到的命令形態：`gemini -p '...' --output-format text`；`agy --print '...' --mode plan --print-timeout 30s`。以當前版本 help 為準；勿啟用跳過權限選項。
+- CLI 錯誤若涉及 Windows credential manager/檔案權限，記為「此執行環境無法讀取登入狀態」，不要斷言使用者帳號未登入。
+- 不能假定 CLI 能讀 PDF 圖片或沿用瀏覽器授權。先用一張已知圖測試；不支援時以實際可用的多模態網頁或合法匯出圖片交付。只提供 URL 不代表已讀全文。
+- 需要時使用 Gemini 網頁 Deep Research 補查漏，或 NotebookLM 整理來源；先確認實際產品功能與來源，不將兩者混稱。重用既有結果，避免重複研究同一題。
+- 大批 PDF 先去重、分批閱讀，保留檔名、DOI 與頁碼；不要一次投入不相關全文。僅轉交本次任務需要且使用者授權的內容。
+- 依當前可用的瀏覽器控制工具操作；需要登入時移交使用者。不預設所有助理共享帳號，不要求必須派子代理。
+
+## 精讀提示範本
+「只根據提供的文獻與圖片，按 DOI 輸出統一表格。每項論述附頁碼/圖號；區分摘要與全文、觀察與推論。未看到圖請寫『未看到圖』，無法讀取請說明，不補造引用。一般找文獻完成表格即可，不額外啟動另一模型重做。」
