@@ -94,3 +94,13 @@ litsearch verify 10.1038/nature12373 10.5281/zenodo.1 --out results/doi_check.cs
 - SQLite 快取預設保留搜尋類回應 24 小時、一般查詢 7 天。`--refresh` 會略過讀取既有快取並寫入新回應。
 
 連線驗收可執行 `python scripts/acceptance_egor.py`（會實際打 API）。若來源被限流，驗收可能失敗；離線請用 `pytest -q`。
+
+## 團隊協作預設
+- 先廣搜，不限制 OA；不要因沒有免費 PDF 就刪除候選。學校授權資料庫與 VPN 取得全文的流程，見同 repo 的 gemini-web-research/SKILL.md。
+- 使用者要求由另一台助理執行時，直接產生命令，不反覆嘗試在無法執行的環境安裝。接收 .md 後僅根據題名、摘要與 DOI 分析；取得全文後才加入全文結論。
+- 搜尋命令預設形態：`python3 -m litsearch search '片語' 關鍵字 --from-year 年份 --sources both --limit 30 --sort relevance --format all --out results/名稱`。依需求才加 include/exclude，相關文獻用 related，驗證用 verify。
+- 未要求免費全文連結時省略 --oa；本工具的 --oa 是補 Unpaywall 連結，不應把它描述成訂閱資料庫授權，也不宣稱它會擴充學校訂閱範圍。
+- DOI 去重後交 Gemini 精讀與直接整理表格；Codex 綜合分析為選用，僅在寫作、實驗規劃或跨文獻比較時使用。
+- 每篇提及的文獻附 DOI，提醒 litsearch verify；驗證需另比對題名等 metadata，不能只以 HTTP 成功判定內容可靠。
+- 高影響力期刊優先屬閱讀排序，不是唯一檢索門檻。不填未查證的當年度影響因子。
+- 保存查詢、時間、來源失敗狀態與既有結果；來源限流不等於沒有文獻。
